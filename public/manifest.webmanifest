@@ -1,0 +1,17 @@
+{
+  "name": "AZ-104 Master",
+  "short_name": "AZ-104",
+  "description": "Examen blanc AZ-104 interactif et labs Azure guidés",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#0b1631",
+  "icons": [
+    {
+      "src": "/az104-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
