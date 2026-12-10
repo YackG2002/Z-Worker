@@ -1,45 +1,31 @@
-# Z-Worker
+# AZ-104 Practice Exam
 
-API backend construit avec [NestJS](https://nestjs.com/) et TypeScript.
+Application web interactive pour s'entraîner à l'examen Microsoft Azure Administrator (AZ-104).
 
-## Prerequis
+## Fonctionnalités
 
-- Node.js 20.19 ou plus recent
-- npm
-- Docker et Docker Compose (facultatifs)
+- 60 questions en anglais avec explications en français
+- Choix unique, choix multiples, séries Oui/Non, script, ordering et hotspot
+- Chronomètre de 120 minutes
+- Navigation par question et marqueurs de relecture
+- Score Microsoft estimé sur 1000
+- Résultats par domaine
+- Correction détaillée et liens vers Microsoft Learn
 
-## Installation et lancement
+## Développement local
 
 ```bash
 npm ci
-Copy-Item .env.example .env
-npm run start:dev
+npm run dev
 ```
 
-L'API est disponible sur `http://localhost:3000`. La route `GET /health` retourne
-`{"status":"ok"`.
+Ouvrir `http://localhost:5173`.
 
-## Scripts
-
-| Commande | Description |
-| --- | --- |
-| `npm run start:dev` | Demarrer en mode developpement avec rechargement |
-| `npm run build` | Compiler l'application |
-| `npm run start:prod` | Lancer la version compilee |
-| `npm run lint` | Verifier le code |
-| `npm test` | Lancer les tests unitaires |
-| `npm run test:e2e` | Lancer les tests de bout en bout |
-
-## Docker
+## Build de production
 
 ```bash
-docker compose up --build
+npm run build
+npm run preview
 ```
 
-Le service ecoute sur le port `3000` par defaut. Definissez `PORT` dans `.env`
-pour le modifier.
-
-## CI
-
-GitHub Actions execute le lint, les tests unitaires, les tests e2e et la compilation
-sur chaque push et pull request vers `main`.
+Le contenu déployable est généré dans `dist/`.
