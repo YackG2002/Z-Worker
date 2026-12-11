@@ -9,6 +9,7 @@ import {
   makeExamSet,
   makeQuestionSet,
   nextReviewRecord,
+  orderingTasks,
   scoreQuestions,
   validateHistory,
   validateSession,
@@ -42,6 +43,13 @@ describe('AZ-104 exam rules', () => {
       }
       if (question.type === 'Ordering') {
         expect(question.prompt).toMatch(/order|arrange|sequence/i);
+        const task = orderingTasks[question.id];
+        expect(task).toBeDefined();
+        if (!task) continue;
+        expect(task.items.length).toBeGreaterThan(1);
+        expect(task.correctOrder).toHaveLength(task.items.length);
+        expect(new Set(task.correctOrder).size).toBe(task.items.length);
+        expect(task.correctOrder.every((index) => index >= 0 && index < task.items.length)).toBe(true);
       }
       if (question.type === 'Hotspot') {
         expect(question.prompt).toMatch(/match|select|map/i);
@@ -58,7 +66,7 @@ describe('AZ-104 exam rules', () => {
     }
   });
 
-  it('requires all and only correct selections, including Yes/No multi-select', () => {
+  it('requires one accurate selection from every statement pair', () => {
     const yesNoQuestions = questions.filter((item) => item.type === 'Yes/No');
     expect(yesNoQuestions.length).toBeGreaterThan(0);
     for (const question of yesNoQuestions) {

@@ -48,14 +48,17 @@ const translations = {
     unanswered: 'question(s) sans réponse.', officialDisclaimer: 'Ce résultat ne prédit pas le score officiel Microsoft, qui utilise une échelle non linéaire et n’est pas reproduite ici.',
     correct: 'Correct', incorrect: 'Incorrect', correctAnswer: 'Réponse correcte :',
     yourAnswer: 'Votre réponse :', explanation: 'Explication :', noAnswer: 'Aucune réponse',
-    singleChoice: 'Choix unique', multipleChoice: 'Choix multiple',
-    yesNo: 'Série — une réponse par ligne', ordering: 'Mise en ordre',
-    hotspot: 'Correspondance — choisir une réponse', script: 'Question de commande',
+    singleChoice: 'Choix unique · 1 réponse', multipleChoice: 'Choix multiples',
+    yesNo: 'Paires d’énoncés · 1 choix par paire', ordering: 'Classer les étapes',
+    hotspot: 'Appariement · choisir une proposition complète', script: 'Commande ou code',
     easy: 'Facile', medium: 'Intermédiaire', hard: 'Difficile',
     selectExact: 'Sélectionnez exactement', answersPlural: 'réponses.',
-    selectOnePerRow: 'Pour chacune des', rows: 'lignes, choisissez une seule proposition.',
-    reorder: 'Réorganisez les', stepsPlural: 'étapes dans l’ordre demandé avec les flèches.',
-    hotspotInstruction: 'Chaque option propose une correspondance complète : sélectionnez la bonne.',
+    selectOnePerRow: 'Pour chacune des', rows: 'paires d’énoncés, sélectionnez la proposition exacte (un seul choix par paire).',
+    reorder: 'Déplacez les', stepsPlural: 'étapes avec les flèches pour obtenir l’ordre demandé.',
+    hotspotInstruction: 'Chaque option présente un appariement complet. Sélectionnez la proposition qui associe correctement tous les éléments.',
+    answerFormat: 'Format de réponse',
+    moveUp: 'Déplacer vers le haut', moveDown: 'Déplacer vers le bas',
+    statementLabel: 'Paire d’énoncés',
     chooseOne: 'Sélectionnez une seule réponse.', chooseCorrect: 'sélectionnez la réponse correcte',
     complete: 'Complétez la réponse', verify: 'Vérifier ma réponse',
     question: 'Question', of: 'sur', previous: 'Précédente', next: 'Suivante',
@@ -86,14 +89,17 @@ const translations = {
     unanswered: 'unanswered question(s).', officialDisclaimer: 'This result does not predict the official Microsoft score, which uses a nonlinear scale not reproduced here.',
     correct: 'Correct', incorrect: 'Incorrect', correctAnswer: 'Correct answer:',
     yourAnswer: 'Your answer:', explanation: 'Explanation:', noAnswer: 'No answer',
-    singleChoice: 'Single choice', multipleChoice: 'Multiple choice',
-    yesNo: 'Yes/No set — one answer per row', ordering: 'Put in order',
-    hotspot: 'Matching — choose one answer', script: 'Command question',
+    singleChoice: 'Single answer · select 1', multipleChoice: 'Multiple answers',
+    yesNo: 'Statement pairs · 1 choice per pair', ordering: 'Put the steps in order',
+    hotspot: 'Matching · select one complete option', script: 'Command or code',
     easy: 'Easy', medium: 'Medium', hard: 'Hard',
     selectExact: 'Select exactly', answersPlural: 'answers.',
-    selectOnePerRow: 'For each of the', rows: 'rows, select one option.',
-    reorder: 'Reorder the', stepsPlural: 'steps using the arrows.',
-    hotspotInstruction: 'Each option contains a complete mapping. Select the correct one.',
+    selectOnePerRow: 'For each of the', rows: 'statement pairs, select the accurate statement (one choice per pair).',
+    reorder: 'Move the', stepsPlural: 'steps with the arrows to put them in the required order.',
+    hotspotInstruction: 'Each option shows a complete mapping. Select the option that correctly matches all items.',
+    answerFormat: 'Answer format',
+    moveUp: 'Move up', moveDown: 'Move down',
+    statementLabel: 'Statement pair',
     chooseOne: 'Select one answer.', chooseCorrect: 'select the correct answer',
     complete: 'Complete your answer', verify: 'Check my answer',
     question: 'Question', of: 'of', previous: 'Previous', next: 'Next',
@@ -307,11 +313,13 @@ function App() {
 
   const formatLabel = question ? ({
     'Single choice': t.singleChoice,
-    'Multiple choice': t.multipleChoice,
+    'Multiple choice': `${t.multipleChoice} · ${question.correct.length} ${language === 'fr' ? 'réponses attendues' : 'answers required'}`,
     'Yes/No': t.yesNo,
     Ordering: t.ordering,
     Hotspot: t.hotspot,
-    Script: t.script,
+    Script: `${t.script} · ${question.correct.length} ${language === 'fr'
+      ? question.correct.length === 1 ? 'réponse attendue' : 'réponses attendues'
+      : question.correct.length === 1 ? 'answer required' : 'answers required'}`,
   }[question.type]) : '';
   const difficultyLabel = question ? ({
     Easy: t.easy,
@@ -784,11 +792,12 @@ function App() {
         <h1>{question.prompt}</h1>
         {question.codeSnippet && <pre className="question-code"><code>{question.codeSnippet}</code></pre>}
         <p className="instruction">
+          <strong>{t.answerFormat}: </strong>
           {question.type === 'Multiple choice' && <>{t.selectExact} {question.correct.length} {t.answersPlural} <span className="selection-count">{t.selected}: {selected.length} {t.ofSelections} {question.correct.length}</span></>}
           {question.type === 'Yes/No' && <>{t.selectOnePerRow} {statementGroups.length} {t.rows} <span className="selection-count">{t.selected}: {selected.length} {t.ofSelections} {statementGroups.length}</span></>}
           {question.type === 'Ordering' && ordering && <>{t.reorder} {ordering.items.length} {t.stepsPlural}</>}
-          {question.type === 'Hotspot' && t.hotspotInstruction}
-          {question.type === 'Script' && `${t.script}: ${question.correct.length === 1 ? t.chooseCorrect : `${t.selectExact} ${question.correct.length} ${t.answersPlural}`}.`}
+          {question.type === 'Hotspot' && <>{t.hotspotInstruction} <span className="selection-count">{t.selected}: {selected.length} {t.ofSelections} 1</span></>}
+          {question.type === 'Script' && <>{question.correct.length === 1 ? t.chooseCorrect : `${t.selectExact} ${question.correct.length} ${t.answersPlural}`} <span className="selection-count">{t.selected}: {selected.length} {t.ofSelections} {question.correct.length}</span></>}
           {question.type === 'Single choice' && t.chooseOne}
         </p>
         {ordering ? (
@@ -798,8 +807,8 @@ function App() {
                 <span className="order-number">{position + 1}</span>
                 <span>{ordering.items[itemIndex]}</span>
                 <div>
-                  <button aria-label={`Monter ${ordering.items[itemIndex]}`} disabled={position === 0} onClick={() => moveOrderingItem(itemIndex, -1)}>↑</button>
-                  <button aria-label={`Descendre ${ordering.items[itemIndex]}`} disabled={position === selected.length - 1} onClick={() => moveOrderingItem(itemIndex, 1)}>↓</button>
+                  <button type="button" aria-label={`${t.moveUp}: ${ordering.items[itemIndex]}`} disabled={position === 0} onClick={() => moveOrderingItem(itemIndex, -1)}>↑</button>
+                  <button type="button" aria-label={`${t.moveDown}: ${ordering.items[itemIndex]}`} disabled={position === selected.length - 1} onClick={() => moveOrderingItem(itemIndex, 1)}>↓</button>
                 </div>
               </div>
             ))}
@@ -808,8 +817,8 @@ function App() {
           <div className="statement-groups">
             {statementGroups.map((group) => (
               <fieldset className="statement-group" key={group.label}>
-                <legend>{group.label}</legend>
-                <div className="options" aria-label={`Choix pour ${group.label}`}>
+                <legend>{t.statementLabel} {group.label}</legend>
+                <div className="options" aria-label={`${t.statementLabel} ${group.label}`}>
                   {group.choices.map(({ index: optionIndex, text }) => (
                     <button
                       type="button"
@@ -826,7 +835,7 @@ function App() {
             ))}
           </div>
         ) : <div className="options">{question.options.map((option, i) => (
-          <button className={`${selected.includes(i) ? 'selected' : ''} ${showExplanation && question.correct.includes(i) ? 'option-correct' : ''} ${showExplanation && selected.includes(i) && !question.correct.includes(i) ? 'option-wrong' : ''}`} key={option} onClick={() => toggleAnswer(i)}>
+          <button type="button" aria-pressed={selected.includes(i)} className={`${selected.includes(i) ? 'selected' : ''} ${showExplanation && question.correct.includes(i) ? 'option-correct' : ''} ${showExplanation && selected.includes(i) && !question.correct.includes(i) ? 'option-wrong' : ''}`} key={option} onClick={() => toggleAnswer(i)}>
             <span className="letter">{String.fromCharCode(65 + i)}</span><span>{option}</span>
           </button>
         ))}</div>}
