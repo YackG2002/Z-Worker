@@ -1,11 +1,11 @@
 {
-  "name": "AZ-104 Master",
+  "name": "AZ-104 Master | Azure Administrator",
   "short_name": "AZ-104",
-  "description": "Examen blanc AZ-104 interactif et labs Azure guidés",
+  "description": "Bilingual interactive AZ-104 practice exams, detailed explanations and guided Azure labs.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eef2f7",
-  "theme_color": "#0b1631",
+  "background_color": "#f5f8ff",
+  "theme_color": "#101b35",
   "icons": [
     {
       "src": "/az104-icon.svg",
